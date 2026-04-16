@@ -1,36 +1,44 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# UI Mockup Maker
+
+A full-stack Next.js application that converts static mobile screenshots into high-fidelity MP4 animations based on natural language "Motion Prompts."
+
+## Architecture
+
+*   **Frontend:** Next.js (App Router), Tailwind CSS, Framer Motion
+*   **Vision Intelligence:** Gemini 1.5 Pro Vision API
+*   **Animation Engine:** Remotion
 
 ## Getting Started
 
-First, run the development server:
+1.  Clone the repository and install dependencies:
+    ```bash
+    npm install
+    ```
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+2.  Add your API Keys:
+    Create a `.env.local` file in the root of the project and add your Gemini API key:
+    ```
+    GEMINI_API_KEY=your_gemini_api_key_here
+    ```
+    *(If you're using Remotion Lambda for AWS cloud rendering, add your AWS keys as well)*
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+3.  Run the development server:
+    ```bash
+    npm run dev
+    ```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+4.  Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Deployment
 
-## Learn More
+This application is ready to be deployed on Vercel or Google Cloud Run.
 
-To learn more about Next.js, take a look at the following resources:
+### Deploying to Vercel
+1. Push your code to a GitHub repository.
+2. Go to the [Vercel Dashboard](https://vercel.com/) and click "Add New" -> "Project".
+3. Import your GitHub repository.
+4. **Crucial:** In the Environment Variables section, add your `GEMINI_API_KEY`.
+5. Click "Deploy". Your app will be live with a `.vercel.app` URL in under 2 minutes.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Pixel-Perfect Tips
+*   Ensure your prompt specifies pixel radii, exact fonts (like San Francisco or Inter), and exact hex codes for an authentic iOS/Android feel.
