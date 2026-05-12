@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 
 export async function POST(request: Request) {
   try {
-    const { fileKey } = await request.json();
+    const { fileKey, nodeId } = await request.json();
 
     if (!fileKey) {
       return NextResponse.json({ error: 'Figma File Key is required' }, { status: 400 });
@@ -13,7 +13,11 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'FIGMA_ACCESS_TOKEN is not configured in .env.local' }, { status: 500 });
     }
 
-    const response = await fetch(`https://api.figma.com/v1/files/${fileKey}`, {
+    const url = nodeId 
+      ? `https://api.figma.com/v1/files/${fileKey}/nodes?ids=${nodeId}`
+      : `https://api.figma.com/v1/files/${fileKey}`;
+
+    const response = await fetch(url, {
       headers: {
         'X-Figma-Token': token,
       },

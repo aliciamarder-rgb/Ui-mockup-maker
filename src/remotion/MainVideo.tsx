@@ -334,12 +334,632 @@ export const MainVideo: React.FC<MainVideoProps> = ({
     );
   };
 
+  const renderWidget = () => {
+    const promptSp = spring({ frame: frame - 10, fps, config: { damping: 14 } });
+    const widgetSp = spring({ frame: frame - 35, fps, config: { damping: 14 } });
+    const blocksSp = spring({ frame: frame - 45, fps, config: { damping: 14 } });
+    const footerSp = spring({ frame: frame - 55, fps, config: { damping: 14 } });
+
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', height: '100%', width: '100%', backgroundColor: '#000000', justifyContent: 'center', alignItems: 'center', padding: '0 40px', fontFamily: brandFont }}>
+        {/* Prompt Bar */}
+        {frame >= 10 && (
+          <div style={{
+            transform: `scale(${promptSp}) translateY(${interpolate(promptSp, [0, 1], [-20, 0])}px)`,
+            opacity: promptSp,
+            background: '#090a0d',
+            borderRadius: '100px',
+            padding: '28px 52px',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 24,
+            border: '1.5px solid rgba(255, 255, 255, 0.03)',
+            boxShadow: '0 8px 60px rgba(66, 133, 244, 0.12)',
+            width: '90%',
+            marginBottom: 40
+          }}>
+            <Icons.GeminiSparkle />
+            <span style={{ color: '#ffffff', fontSize: 42, fontWeight: '400', letterSpacing: '-0.2px' }}>
+              {getTypedText(messages[0]?.text || "Make me a widget about my upcoming trip to Puerto Rico", 10)}
+            </span>
+          </div>
+        )}
+
+        {/* Main Widget */}
+        {frame >= 35 && (
+          <div style={{
+            transform: `scale(${widgetSp}) translateY(${interpolate(widgetSp, [0, 1], [20, 0])}px)`,
+            opacity: widgetSp,
+            background: '#090a0d',
+            borderRadius: '60px',
+            padding: '40px',
+            width: '90%',
+            border: '1.5px solid rgba(255, 255, 255, 0.03)',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 30,
+            position: 'relative'
+          }}>
+            <div style={{ position: 'absolute', bottom: -4, left: -4, inset: -2, background: 'linear-gradient(135deg, transparent 50%, #34A853 75%, #FBBC05 85%, #EA4335 100%)', filter: 'blur(20px)', opacity: 0.75, borderRadius: '60px', zIndex: -1 }} />
+            
+            <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>
+              <span style={{ fontSize: 46, color: '#ffffff', fontWeight: '500' }}>{messages[1]?.text || "Trip to Puerto Rico • 78°F"}</span>
+            </div>
+
+            <div style={{ width: '100%', height: 190, borderRadius: 100, overflow: 'hidden' }}>
+              <Img src="/puerto_rico_street.png" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+            </div>
+
+            <div style={{ display: 'flex', gap: 24, transform: `scale(${blocksSp})`, opacity: blocksSp }}>
+              <div style={{ flex: 1, background: '#12131a', border: '1px solid rgba(255,255,255,0.03)', borderRadius: '40px', padding: '30px 36px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <span style={{ fontSize: 36, color: '#8e9199' }}>{messages[2]?.text || "Days to Go"}</span>
+                <span style={{ fontSize: 92, color: '#fff', fontWeight: '700', letterSpacing: '-1px' }}>{messages[3]?.text || "24"}</span>
+              </div>
+
+              <div style={{ flex: 2, background: '#12131a', border: '1px solid rgba(255,255,255,0.03)', borderRadius: '40px', padding: '30px 36px', display: 'flex', gap: 24 }}>
+                <svg width="44" height="44" viewBox="0 0 24 24" fill="white" style={{ transform: 'rotate(45deg)', marginTop: 4 }}><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L14 19v-5.5l8 2.5z"/></svg>
+                <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 20 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: 32, color: '#8e9199' }}>{messages[4]?.text || "8:35 PM"}</span>
+                      <span style={{ fontSize: 46, color: '#fff', fontWeight: '600' }}>{messages[5]?.text || "SFO"}</span>
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
+                      <span style={{ fontSize: 32, color: '#8e9199' }}>{messages[6]?.text || "9:15 AM⁺¹"}</span>
+                      <span style={{ fontSize: 46, color: '#fff', fontWeight: '600' }}>{messages[7]?.text || "SJU"}</span>
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 5 }}>
+                    <div style={{ display: 'flex', flexDirection: 'column' }}><span style={{ fontSize: 30, color: '#666' }}>Confirmation</span><span style={{ fontSize: 36, color: '#fff' }}>{messages[8]?.text || "NBGK2S"}</span></div>
+                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}><span style={{ fontSize: 30, color: '#666' }}>United Airlines</span><span style={{ fontSize: 36, color: '#fff' }}>{messages[9]?.text || "UA 58"}</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div style={{ background: '#12131a', border: '1px solid rgba(255,255,255,0.03)', borderRadius: '40px', padding: '30px 36px', display: 'flex', alignItems: 'center', gap: 24, transform: `scale(${footerSp})`, opacity: footerSp }}>
+              <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5"><path d="M2 4v16M2 11h20M22 4v16M5 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><rect x="2" y="11" width="20" height="5" rx="1"/></svg>
+              <div style={{ display: 'flex', flexDirection: 'column' }}>
+                <span style={{ fontSize: 32, color: '#8e9199' }}>{messages[10]?.text || "Nov 20 – 25"}</span>
+                <span style={{ fontSize: 42, color: '#fff', fontWeight: '500' }}>{messages[11]?.text || "Embassy Suites by Hilton Dorado"}</span>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  const renderDirections = () => {
+    const word1 = messages[0]?.text || "Here are";
+    const pill1 = messages[1]?.text || "directions";
+    const word2 = messages[2]?.text || "to";
+    const pill2 = messages[3]?.text || "Venice Beach";
+
+    const sp1 = spring({ frame: frame - 15, fps, config: { damping: 14 } });
+    const sp2 = spring({ frame: frame - 30, fps, config: { damping: 14 } });
+
+    return (
+      <div style={{ display: 'flex', height: '100%', width: '100%', backgroundColor: 'transparent', justifyContent: 'center', alignItems: 'center', padding: '0 40px', fontFamily: brandFont }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
+          <span style={{ color: '#ffffff', fontSize: 56, fontWeight: '400' }}>{word1}</span>
+
+          {/* Pill 1 */}
+          {frame >= 15 && (
+            <div style={{
+              transform: `scale(${sp1})`,
+              opacity: sp1,
+              background: '#08090c',
+              borderRadius: '100px',
+              padding: '20px 48px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 15,
+              border: '1.5px solid rgba(255, 255, 255, 0.04)',
+              position: 'relative'
+            }}>
+              <div style={{ position: 'absolute', bottom: -4, left: -4, inset: -1, background: 'linear-gradient(135deg, transparent 30%, #34A853 65%, #FBBC05 85%, #EA4335 100%)', filter: 'blur(16px)', opacity: 0.9, borderRadius: '104px', zIndex: -1 }} />
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="white"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/></svg>
+              <span style={{ color: '#ffffff', fontSize: 56, fontWeight: '400' }}>{pill1}</span>
+            </div>
+          )}
+
+          <span style={{ color: '#ffffff', fontSize: 56, fontWeight: '400' }}>{word2}</span>
+
+          {/* Pill 2 */}
+          {frame >= 30 && (
+            <div style={{
+              transform: `scale(${sp2})`,
+              opacity: sp2,
+              background: '#08090c',
+              borderRadius: '100px',
+              padding: '20px 48px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 15,
+              border: '1.5px solid rgba(255, 255, 255, 0.04)',
+              position: 'relative'
+            }}>
+              <div style={{ position: 'absolute', bottom: -4, left: -4, inset: -1, background: 'linear-gradient(135deg, transparent 30%, #4285F4 65%, #9B72CB 85%, #D96570 100%)', filter: 'blur(16px)', opacity: 0.9, borderRadius: '104px', zIndex: -1 }} />
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="url(#dirFullSparkle)">
+                <defs>
+                  <linearGradient id="dirFullSparkle" x1="0" y1="0" x2="24" y2="24">
+                    <stop stopColor="#4285F4"/>
+                    <stop offset="0.35" stopColor="#34A853"/>
+                    <stop offset="0.7" stopColor="#FBBC05"/>
+                    <stop offset="1" stopColor="#EA4335"/>
+                  </linearGradient>
+                </defs>
+                <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/>
+              </svg>
+              <span style={{ color: '#ffffff', fontSize: 56, fontWeight: '400' }}>{pill2}</span>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  };
+
+  const renderAutomation = () => {
+    // Seeding messages safely
+    const userPrompt = messages[0]?.text || "Order me a Lyft to Dinosaur's Sandwiches on Market";
+    const geminiSpeech1 = messages[1]?.text || "I'm on it. I'll let you know when your order is ready for you to complete. In the meantime, you can leave this chat.";
+    const geminiSpeech2 = messages[2]?.text || "I've prepared your ride. Please open Lyft below to complete.";
+    const widgetTitle = messages[3]?.text || "Ride to Dinosaurs prepared";
+    const ctaButton = messages[4]?.text || "Select Standard";
+    const appName = messages[5]?.text || "Lyft";
+
+    // Step frame boundaries
+    const step1End = 55;   // Frame 0 to 55: Prompt typing + Keyboard
+    const step2End = 120;  // Frame 55 to 120: Processing message + view progress card
+    const step3End = 185;  // Frame 120 to 185: Prepared message + Open Lyft card
+    const isStep4 = frame >= step3End; // Frame 185 to 270: deep link to active Lyft app view
+
+    // Animation interpolates
+    const step1Progress = spring({ frame, fps, config: { damping: 14, stiffness: 80 } });
+    const step2Progress = spring({ frame: frame - step1End, fps, config: { damping: 14 } });
+    const step3Progress = spring({ frame: frame - step2End, fps, config: { damping: 14 } });
+    const step4Progress = spring({ frame: frame - step3End, fps, config: { damping: 18 } });
+
+    const typedPrompt = getTypedText(userPrompt, 10, 1);
+
+    if (isStep4) {
+      // Step 4: Deep-link screen (Native Lyft/Uber App Map view)
+      const slideY = interpolate(step4Progress, [0, 1], [800, 0]);
+      const opacity = interpolate(step4Progress, [0, 1], [0, 1]);
+      return (
+        <div style={{
+          display: 'flex',
+          flexDirection: 'column',
+          height: '100%',
+          width: '100%',
+          backgroundColor: '#09070f',
+          fontFamily: brandFont,
+          position: 'relative',
+          overflow: 'hidden',
+          transform: `translateY(${slideY}px)`,
+          opacity
+        }}>
+          {/* Top Navigation Info */}
+          <div style={{
+            padding: '40px 50px 30px',
+            background: '#110e19',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 20,
+            borderBottom: '1px solid rgba(255,255,255,0.05)',
+            position: 'relative',
+            zIndex: 10
+          }}>
+            {/* Device notch header placeholder */}
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 38, fontWeight: '600', color: '#fff', opacity: 0.8, marginBottom: 10 }}>
+              <span>9:30</span>
+              <div style={{ display: 'flex', gap: 16 }}><Icons.Wifi /><Icons.Cellular /><Icons.Battery /></div>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 30 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 16, flex: 1 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
+                  <span style={{ fontSize: 36, color: '#a19eb0' }}>Current location</span>
+                  <span style={{ fontSize: 36, color: '#fff' }}>➔</span>
+                  <span style={{ fontSize: 36, color: '#ff527b', fontWeight: '600' }}>Market Street</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Procedural Dark Mode Map View */}
+          <div style={{
+            flex: 1,
+            backgroundColor: '#14121f',
+            position: 'relative',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            overflow: 'hidden'
+          }}>
+            {/* Dynamic map visual grid */}
+            <svg width="100%" height="100%" style={{ position: 'absolute', inset: 0, opacity: 0.3 }}>
+              <line x1="100" y1="0" x2="100" y2="2400" stroke="rgba(255,255,255,0.08)" strokeWidth="4" />
+              <line x1="400" y1="0" x2="400" y2="2400" stroke="rgba(255,255,255,0.08)" strokeWidth="4" />
+              <line x1="700" y1="0" x2="700" y2="2400" stroke="rgba(255,255,255,0.08)" strokeWidth="4" />
+              <line x1="0" y1="200" x2="1080" y2="200" stroke="rgba(255,255,255,0.08)" strokeWidth="4" />
+              <line x1="0" y1="600" x2="1080" y2="600" stroke="rgba(255,255,255,0.08)" strokeWidth="4" />
+              <line x1="0" y1="1000" x2="1080" y2="1000" stroke="rgba(255,255,255,0.08)" strokeWidth="4" />
+            </svg>
+
+            {/* Interactive route path */}
+            <svg width="100%" height="100%" style={{ position: 'absolute', inset: 0, zIndex: 2 }}>
+              <defs>
+                <linearGradient id="routeGlow" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#8b5cf6" />
+                  <stop offset="100%" stopColor="#ec4899" />
+                </linearGradient>
+              </defs>
+              {/* Route path line */}
+              <path d="M 300 800 C 500 650, 600 450, 800 300" fill="none" stroke="url(#routeGlow)" strokeWidth="16" strokeLinecap="round" />
+              
+              {/* Animate-along dot */}
+              <circle cx="300" cy="800" r="12" fill="#fff" filter="drop-shadow(0px 0px 8px #8b5cf6)">
+                <animate attributeName="cx" from="300" to="800" dur="3s" repeatCount="indefinite" />
+                <animate attributeName="cy" from="800" to="300" dur="3s" repeatCount="indefinite" />
+              </circle>
+
+              {/* Source Node Pin */}
+              <circle cx="300" cy="800" r="18" fill="#8b5cf6" stroke="#fff" strokeWidth="4" />
+              
+              {/* Destination Marker Pin */}
+              <g transform="translate(800, 300)">
+                <circle cx="0" cy="0" r="28" fill="#ff527b" />
+                <path d="M-8,-6 L8,-6 L0,12 Z" fill="#fff" />
+              </g>
+            </svg>
+            <div style={{
+              position: 'absolute',
+              top: 40,
+              right: 40,
+              background: 'rgba(17,14,25,0.85)',
+              padding: '16px 32px',
+              borderRadius: 40,
+              color: '#ffda47',
+              fontSize: 32,
+              fontWeight: 'bold',
+              zIndex: 10
+            }}>
+              Arrive 7:24 PM
+            </div>
+          </div>
+
+          {/* Ride Option Selector list */}
+          <div style={{
+            background: '#110e19',
+            borderRadius: '60px 60px 0 0',
+            padding: '50px 40px 60px',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 36,
+            boxShadow: '0 -20px 60px rgba(0,0,0,0.8)',
+            position: 'relative',
+            zIndex: 5
+          }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <span style={{ fontSize: 36, color: '#b0adbe', fontWeight: '500' }}>Choose a ride</span>
+              <span style={{ fontSize: 32, color: '#ff527b', fontWeight: '600' }}>10% Off active</span>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+              {/* Priority Option */}
+              <div style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                background: 'rgba(255,255,255,0.02)',
+                border: '2px solid rgba(255,255,255,0.04)',
+                borderRadius: 36,
+                padding: '28px 40px'
+              }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 30 }}>
+                  <span style={{ fontSize: 50 }}>⚡</span>
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <span style={{ fontSize: 38, color: '#fff', fontWeight: '600' }}>Priority Pickup</span>
+                    <span style={{ fontSize: 30, color: '#787585' }}>in 3 min</span>
+                  </div>
+                </div>
+                <span style={{ fontSize: 40, color: '#fff', fontWeight: '700' }}>$53.17</span>
+              </div>
+
+              {/* Standard Option - HIGHLIGHTED / ACTIVE matching screenshot */}
+              <div style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                background: 'rgba(139, 92, 246, 0.08)',
+                border: '2px solid #8b5cf6',
+                borderRadius: 36,
+                padding: '28px 40px',
+                boxShadow: '0 0 30px rgba(139, 92, 246, 0.15)'
+              }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 30 }}>
+                  <span style={{ fontSize: 50 }}>🚗</span>
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <span style={{ fontSize: 38, color: '#fff', fontWeight: '700' }}>{appName} Standard</span>
+                    <span style={{ fontSize: 30, color: '#a78bfa' }}>in 5 min • 7:24 PM</span>
+                  </div>
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
+                  <span style={{ fontSize: 40, color: '#8b5cf6', fontWeight: '800' }}>$49.87</span>
+                  <span style={{ fontSize: 26, color: '#ff527b', textDecoration: 'line-through' }}>$52.87</span>
+                </div>
+              </div>
+
+              {/* Extra Comfort */}
+              <div style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                background: 'rgba(255,255,255,0.02)',
+                border: '2px solid rgba(255,255,255,0.04)',
+                borderRadius: 36,
+                padding: '28px 40px'
+              }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 30 }}>
+                  <span style={{ fontSize: 50 }}>✨</span>
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <span style={{ fontSize: 38, color: '#fff', fontWeight: '600' }}>Extra Comfort</span>
+                    <span style={{ fontSize: 30, color: '#787585' }}>in 4 min</span>
+                  </div>
+                </div>
+                <span style={{ fontSize: 40, color: '#fff', fontWeight: '700' }}>$71.28</span>
+              </div>
+            </div>
+
+            {/* CTA Deep Link Button */}
+            <button style={{
+              width: '100%',
+              background: '#8b5cf6',
+              color: '#ffffff',
+              border: 'none',
+              borderRadius: '36px',
+              padding: '32px',
+              fontSize: 42,
+              fontWeight: '800',
+              textTransform: 'uppercase',
+              letterSpacing: '1px',
+              boxShadow: '0 12px 40px rgba(139,92,246,0.4)',
+              marginTop: 10
+            }}>
+              {ctaButton}
+            </button>
+
+            {/* Navigation Bar Handle */}
+            <div style={{ display: 'flex', justifyContent: 'center', marginTop: 20 }}>
+              <div style={{ width: 320, height: 8, backgroundColor: 'rgba(255,255,255,0.2)', borderRadius: 4 }} />
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // Steps 1 to 3: Android Gemini layout
+    return (
+      <div style={{
+        display: 'flex',
+        flexDirection: 'column',
+        height: '100%',
+        width: '100%',
+        backgroundColor: '#0c0b0f',
+        fontFamily: brandFont,
+        position: 'relative',
+        overflow: 'hidden'
+      }}>
+        {/* Wallpaper background overlay if present */}
+        {backgroundImage && <div style={{ position: 'absolute', inset: 0, opacity: 0.15, zIndex: 0 }}><Img src={backgroundImage} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /></div>}
+
+        {/* Status Bar */}
+        <div style={{
+          position: 'relative',
+          zIndex: 10,
+          width: '100%',
+          height: 110,
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          padding: '0 60px',
+          color: '#fff',
+          fontSize: 38,
+          fontWeight: '600'
+        }}>
+          <span>9:30</span>
+          <div style={{ width: 36, height: 36, borderRadius: '50%', background: '#000' }} />
+          <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
+            <Icons.Wifi />
+            <Icons.Cellular />
+            <Icons.Battery />
+          </div>
+        </div>
+
+        {/* Screen Content Wrapper */}
+        <div style={{ position: 'relative', zIndex: 5, width: '100%', flex: 1, padding: '40px 50px', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 48, flex: 1, justifyContent: 'flex-start', paddingTop: 20 }}>
+            {/* Header Title */}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+              <span style={{ fontSize: 48, fontWeight: '600', color: '#fff', letterSpacing: '-0.5px' }}>Gemini</span>
+              <div style={{ width: 80, height: 80, borderRadius: '50%', background: '#3b82f6', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 36, fontWeight: 'bold' }}>A</div>
+            </div>
+
+            {/* Step 1 (Type User query) */}
+            {frame < step1End && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 50, paddingTop: 80 }}>
+                <Icons.GeminiSparkle />
+                <h1 style={{ fontSize: 96, fontWeight: '500', lineHeight: 1.1, color: '#fff' }}>Where should we start?</h1>
+                <div style={{ display: 'flex', gap: 24 }}>
+                  <div style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.05)', padding: '20px 40px', borderRadius: 100, fontSize: 38, color: '#b0b0c0' }}>✨ Create image</div>
+                  <div style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.05)', padding: '20px 40px', borderRadius: 100, fontSize: 38, color: '#b0b0c0' }}>📝 Write anything</div>
+                </div>
+              </div>
+            )}
+
+            {/* Step 2 (In Progress reply bubble) */}
+            {frame >= step1End && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 40, marginTop: 40 }}>
+                {/* Prompt bubble */}
+                <div style={{ alignSelf: 'flex-end', maxWidth: '85%' }}>
+                  <div style={{ backgroundColor: '#312e3b', color: '#ffffff', padding: '28px 44px', borderRadius: '40px 40px 8px 40px', fontSize: 42, fontWeight: '400' }}>
+                    {userPrompt}
+                  </div>
+                </div>
+
+                {/* Gemini Reply Bubble */}
+                <div style={{ alignSelf: 'flex-start', maxWidth: '85%', display: 'flex', flexDirection: 'column', gap: 20 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+                    <svg width="36" height="36" viewBox="0 0 24 24" fill="url(#sparkl)"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4L12 2z"/><defs><linearGradient id="sparkl" x1="0" y1="0" x2="24" y2="24"><stop stopColor="#4285F4"/><stop offset="0.5" stopColor="#9B72CB"/><stop offset="1" stopColor="#D96570"/></linearGradient></defs></svg>
+                    <span style={{ fontSize: 32, color: '#9b9eb0', fontWeight: '500' }}>Gemini</span>
+                  </div>
+                  <div style={{ backgroundColor: '#1c1a24', color: '#e2e0ed', padding: '28px 44px', borderRadius: '80px 80px 80px 80px', fontSize: 42, fontWeight: '400', lineHeight: 1.4 }}>
+                    {frame >= step2End ? geminiSpeech2 : geminiSpeech1}
+                  </div>
+                </div>
+
+                {/* Widget / Task Card */}
+                <div style={{
+                  width: '100%',
+                  background: '#17151e',
+                  borderRadius: '44px',
+                  padding: '36px',
+                  border: '1.5px solid rgba(255,255,255,0.04)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 24,
+                  marginTop: 10,
+                  boxShadow: '0 16px 40px rgba(0,0,0,0.4)'
+                }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
+                      <div style={{ width: 48, height: 48, borderRadius: '50%', background: '#8b5cf6', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                        <Icons.GeminiSparkle />
+                      </div>
+                      <span style={{ color: '#ffffff', fontSize: 32, fontWeight: '600', letterSpacing: '0.5px' }}>Task automation</span>
+                    </div>
+                    <div style={{ width: 56, height: 56, borderRadius: '50%', backgroundColor: '#110e19', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 28 }}>
+                      🚗
+                    </div>
+                  </div>
+
+                  {/* Animated loader or completed bar */}
+                  {frame < step2End ? (
+                    <>
+                      <div style={{ color: '#ff9bb4', fontSize: 36, fontWeight: '500' }}>
+                        Preparing ride to Dinosaurs...
+                      </div>
+                      <div style={{ width: '100%', height: 6, background: 'rgba(255,255,255,0.05)', borderRadius: 3, overflow: 'hidden' }}>
+                        <div style={{ width: '70%', height: '100%', background: 'linear-gradient(90deg, #8b5cf6, #ec4899)', animation: 'shimmer 1.5s infinite' }} />
+                      </div>
+                      <button style={{ width: '100%', background: 'rgba(255,255,255,0.04)', color: '#fff', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '24px', padding: '20px', fontSize: 30, fontWeight: '600' }}>
+                        View progress
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <div style={{ color: '#86efac', fontSize: 36, fontWeight: '600' }}>
+                        {widgetTitle}
+                      </div>
+                      <div style={{ width: '100%', height: 6, background: '#22c55e', borderRadius: 3 }} />
+                      <button style={{ width: '100%', background: '#8b5cf6', color: '#fff', border: 'none', borderRadius: '24px', padding: '20px', fontSize: 30, fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                        Open {appName}
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* BOTTOM CONTROL PANEL */}
+          <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 30, marginTop: 30 }}>
+            {/* Prompt Input Bar */}
+            <div style={{
+              width: '100%',
+              height: 120,
+              background: '#17151e',
+              borderRadius: '60px',
+              padding: '0 40px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              border: '1.5px solid rgba(255, 255, 255, 0.04)'
+            }}>
+              <span style={{ color: '#ff527b', fontSize: 44, fontWeight: 'bold' }}>G</span>
+              <div style={{ flex: 1, padding: '0 30px', fontSize: 36, color: '#8e9199', overflow: 'hidden', whiteSpace: 'nowrap' }}>
+                {frame < step1End ? typedPrompt : "Ask Gemini"}
+              </div>
+              <div style={{ display: 'flex', gap: 32, alignItems: 'center', color: '#a19eb0' }}>
+                <Icons.Mic color="#a19eb0" />
+                <Icons.Camera color="#a19eb0" />
+                <Icons.GeminiSparkle />
+              </div>
+            </div>
+
+            {/* Gboard Keyboard mockup shown ONLY in step 1 */}
+            {frame < step1End && (
+              <div style={{
+                width: '100%',
+                background: '#17151e',
+                borderRadius: '40px 40px 0 0',
+                padding: '24px 20px 20px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 16,
+                borderTop: '1px solid rgba(255,255,255,0.05)'
+              }}>
+                {/* Row 1 */}
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}>
+                  {['q','w','e','r','t','y','u','i','o','p'].map(key => (
+                    <div key={key} style={{ flex: 1, height: 75, background: 'rgba(255,255,255,0.04)', borderRadius: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 30, fontWeight: '500' }}>{key}</div>
+                  ))}
+                </div>
+                {/* Row 2 */}
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, padding: '0 30px' }}>
+                  {['a','s','d','f','g','h','j','k','l'].map(key => (
+                    <div key={key} style={{ flex: 1, height: 75, background: 'rgba(255,255,255,0.04)', borderRadius: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 30, fontWeight: '500' }}>{key}</div>
+                  ))}
+                </div>
+                {/* Row 3 */}
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}>
+                  <div style={{ width: 100, height: 75, background: 'rgba(255,255,255,0.08)', borderRadius: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 28 }}>⇧</div>
+                  {['z','x','c','v','b','n','m'].map(key => (
+                    <div key={key} style={{ flex: 1, height: 75, background: 'rgba(255,255,255,0.04)', borderRadius: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 30, fontWeight: '500' }}>{key}</div>
+                  ))}
+                  <div style={{ width: 100, height: 75, background: 'rgba(255,255,255,0.08)', borderRadius: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 28 }}>⌫</div>
+                </div>
+                {/* Row 4 */}
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}>
+                  <div style={{ width: 120, height: 75, background: 'rgba(255,255,255,0.08)', borderRadius: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 28 }}>?123</div>
+                  <div style={{ width: 100, height: 75, background: 'rgba(255,255,255,0.08)', borderRadius: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 28 }}>😊</div>
+                  <div style={{ flex: 1, height: 75, background: 'rgba(255,255,255,0.08)', borderRadius: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#999', fontSize: 28 }}>English (US)</div>
+                  <div style={{ width: 150, height: 75, background: '#8b5cf6', borderRadius: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 28 }}>↵</div>
+                </div>
+              </div>
+            )}
+
+            {/* Physical bar indicator at bottom */}
+            <div style={{ display: 'flex', justifyContent: 'center', margin: '10px 0' }}>
+              <div style={{ width: 320, height: 8, backgroundColor: '#fff', borderRadius: 4, opacity: 0.5 }} />
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
   const getContent = () => {
     switch(templateType) {
       case 'gemini-home': return renderHome();
       case 'gemini-chat': return renderChat();
-      case 'gemini-live-full': return renderLive();
       case 'gemini-pill': return renderPill();
+      case 'gemini-widget': return renderWidget();
+      case 'gemini-directions': return renderDirections();
+      case 'gemini-automation': return renderAutomation();
       default: return renderRCS();
     }
   };

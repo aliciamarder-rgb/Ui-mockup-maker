@@ -11,11 +11,41 @@ export interface ParsedElement {
   fontFamily?: string;
 }
 
-export function parseFigmaFile(figmaData: any): ParsedElement[] {
+export interface FigmaNode {
+  id: string;
+  name?: string;
+  type: string;
+  characters?: string;
+  absoluteBoundingBox?: {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+  };
+  fills?: Array<{
+    color?: {
+      r: number;
+      g: number;
+      b: number;
+    };
+  }>;
+  style?: {
+    fontSize?: number;
+    fontFamily?: string;
+  };
+  children?: FigmaNode[];
+}
+
+export interface FigmaDocumentResponse {
+  document?: FigmaNode;
+  nodes?: Record<string, { document?: FigmaNode }>;
+}
+
+export function parseFigmaFile(figmaData: FigmaDocumentResponse): ParsedElement[] {
   const elements: ParsedElement[] = [];
 
   // Helper to traverse the tree
-  function traverse(node: any) {
+  function traverse(node: FigmaNode) {
     if (!node) return;
 
     if (node.type === 'TEXT') {
@@ -34,12 +64,20 @@ export function parseFigmaFile(figmaData: any): ParsedElement[] {
     }
 
     if (node.children) {
-      node.children.forEach((child: any) => traverse(child));
+      node.children.forEach((child: FigmaNode) => traverse(child));
     }
   }
 
-  if (figmaData && figmaData.document) {
-    traverse(figmaData.document);
+  if (figmaData) {
+    if (figmaData.document) {
+      traverse(figmaData.document);
+    } else if (figmaData.nodes) {
+      Object.values(figmaData.nodes).forEach((nodeContainer: { document?: FigmaNode }) => {
+        if (nodeContainer.document) {
+          traverse(nodeContainer.document);
+        }
+      });
+    }
   }
   
   return elements;

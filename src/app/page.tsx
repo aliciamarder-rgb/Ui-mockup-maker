@@ -16,7 +16,7 @@ export interface ChatMessage {
   status?: 'sent' | 'delivered' | 'read';
 }
 
-export type TemplateType = 'android-rcs' | 'gemini-android' | 'gemini-home' | 'gemini-chat' | 'gemini-live-full';
+export type TemplateType = 'android-rcs' | 'gemini-android' | 'gemini-home' | 'gemini-chat' | 'gemini-widget' | 'gemini-directions' | 'gemini-pill' | 'gemini-automation';
 
 interface AnalysisResult {
   backgroundColor: string;
@@ -40,32 +40,34 @@ interface AnalysisResult {
 
 export default function Home() {
   const [geminiMode, setGeminiMode] = useState<'none' | 'overlay' | 'live'>('none');
-  const [templateType, setTemplateType] = useState<TemplateType>('android-rcs');
+  const [templateType, setTemplateType] = useState<TemplateType>('gemini-automation');
   const [currentHue, setCurrentHue] = useState(220);
   const [isExporting, setIsExporting] = useState<'mp4' | 'gif' | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [targetFeature, setTargetFeature] = useState("");
   const [backgroundImage, setBackgroundImage] = useState<string | null>(null);
   const [figmaUrl, setFigmaUrl] = useState("");
-  const [isDarkMode, setIsDarkMode] = useState(false);
+  const [isDarkMode, setIsDarkMode] = useState(true);
 
   const [theme, setTheme] = useState({
-    backgroundColor: '#f8f9ff',
-    sentBubbleColor: '#dbe1ff',
-    receivedBubbleColor: '#e2e2e6',
-    textColorSent: '#00174b',
-    textColorReceived: '#1a1c1e',
+    backgroundColor: '#0f1014',
+    sentBubbleColor: '#312e3b',
+    receivedBubbleColor: '#1c1a24',
+    textColorSent: '#ffffff',
+    textColorReceived: '#e2e0ed',
     contactName: 'Liam'
   });
 
   const [editableMessages, setEditableMessages] = useState<ChatMessage[]>([
-    { id: '1', text: 'Hey, are we still on for later?', sender: 'received', name: 'Liam', gender: 'male' },
-    { id: '2', text: 'Yes! Where should we meet?', sender: 'sent' },
-    { id: '3', text: 'How about that new place downtown?', sender: 'received', name: 'Liam', gender: 'male' },
-    { id: '4', text: 'The Snug on Fillmore St', sender: 'received', name: 'Liam', gender: 'male', type: 'chip' }
+    { id: 'auto-1', text: "Order me a Lyft to Dinosaur's Sandwiches on Market", sender: 'sent', type: 'text' },
+    { id: 'auto-2', text: "I'm on it. I'll let you know when your order is ready for you to complete. In the meantime, you can leave this chat.", sender: 'received', name: 'Gemini', type: 'text' },
+    { id: 'auto-3', text: "I've prepared your ride. Please open Lyft below to complete.", sender: 'received', name: 'Gemini', type: 'text' },
+    { id: 'auto-4', text: "Ride to Dinosaurs prepared", sender: 'received', name: 'Lyft Widget', type: 'chip' },
+    { id: 'auto-5', text: "Select Standard", sender: 'sent', type: 'text' },
+    { id: 'auto-6', text: "Lyft", sender: 'sent', type: 'text' }
   ]);
 
-  const [layoutBoxes, setLayoutBoxes] = useState<any>(null);
+  const [layoutBoxes, setLayoutBoxes] = useState<AnalysisResult['layout'] | null>(null);
   const playerRef = useRef<PlayerRef>(null);
   const [mounted, setMounted] = useState(false);
   useEffect(() => {
@@ -79,6 +81,62 @@ export default function Home() {
       playerRef.current.seekTo(0);
     }
   }, [messageIds]);
+
+  const handleTemplateChange = (type: TemplateType) => {
+    setTemplateType(type);
+    
+    // Seed appropriate defaults for each template so the user has fully editable controls
+    if (type === 'gemini-automation') {
+      setTheme(prev => ({
+        ...prev,
+        backgroundColor: '#0f1014',
+        textColorReceived: '#ffffff',
+        textColorSent: '#e8eaed'
+      }));
+      setEditableMessages([
+        { id: 'auto-1', text: "Order me a Lyft to Dinosaur's Sandwiches on Market", sender: 'sent', type: 'text' },
+        { id: 'auto-2', text: "I'm on it. I'll let you know when your order is ready for you to complete. In the meantime, you can leave this chat.", sender: 'received', name: 'Gemini', type: 'text' },
+        { id: 'auto-3', text: "I've prepared your ride. Please open Lyft below to complete.", sender: 'received', name: 'Gemini', type: 'text' },
+        { id: 'auto-4', text: "Ride to Dinosaurs prepared", sender: 'received', name: 'Lyft Widget', type: 'chip' },
+        { id: 'auto-5', text: "Select Standard", sender: 'sent', type: 'text' },
+        { id: 'auto-6', text: "Lyft", sender: 'sent', type: 'text' }
+      ]);
+    } else if (type === 'gemini-home') {
+      setEditableMessages([
+        { id: 'home-1', text: "Hi Kim, where should we start?", sender: 'received', name: 'Gemini', type: 'text' },
+        { id: 'home-2', text: "Create image", sender: 'sent', type: 'text' },
+        { id: 'home-3', text: "Write anything", sender: 'sent', type: 'text' },
+        { id: 'home-4', text: "Create video", sender: 'sent', type: 'text' },
+        { id: 'home-5', text: "Build an idea", sender: 'sent', type: 'text' }
+      ]);
+    } else if (type === 'gemini-pill') {
+      setEditableMessages([
+        { id: 'pill-1', text: "Your reservation has been booked", sender: 'received', name: 'Gemini', type: 'text' }
+      ]);
+    } else if (type === 'gemini-widget') {
+      setEditableMessages([
+        { id: 'wid-1', text: "Make me a widget about my upcoming trip to Puerto Rico", sender: 'sent', type: 'text' },
+        { id: 'wid-2', text: "Trip to Puerto Rico • 78°F", sender: 'received', name: 'Gemini', type: 'text' },
+        { id: 'wid-3', text: "Days to Go", sender: 'received', type: 'text' },
+        { id: 'wid-4', text: "24", sender: 'received', type: 'text' },
+        { id: 'wid-5', text: "8:35 PM", sender: 'received', type: 'text' },
+        { id: 'wid-6', text: "SFO", sender: 'received', type: 'text' },
+        { id: 'wid-7', text: "9:15 AM⁺¹", sender: 'received', type: 'text' },
+        { id: 'wid-8', text: "SJU", sender: 'received', type: 'text' },
+        { id: 'wid-9', text: "NBGK2S", sender: 'received', type: 'text' },
+        { id: 'wid-10', text: "UA 58", sender: 'received', type: 'text' },
+        { id: 'wid-11', text: "Nov 20 – 25", sender: 'received', type: 'text' },
+        { id: 'wid-12', text: "Embassy Suites by Hilton Dorado", sender: 'received', type: 'text' }
+      ]);
+    } else if (type === 'android-rcs') {
+      setEditableMessages([
+        { id: '1', text: 'Hey, are we still on for later?', sender: 'received', name: 'Liam', gender: 'male' },
+        { id: '2', text: 'Yes! Where should we meet?', sender: 'sent' },
+        { id: '3', text: 'How about that new place downtown?', sender: 'received', name: 'Liam', gender: 'male' },
+        { id: '4', text: 'The Snug on Fillmore St', sender: 'received', name: 'Liam', gender: 'male', type: 'chip' }
+      ]);
+    }
+  };
 
   const addMessage = () => {
     const newId = Date.now().toString();
@@ -177,10 +235,14 @@ export default function Home() {
       }
       const fileKey = fileKeyMatch[1];
 
+      // Extract node-id query parameter (handling hyphens or colons safely)
+      const nodeIdMatch = figmaUrl.match(/node-id=([a-zA-Z0-9-_%:]+)/);
+      const nodeId = nodeIdMatch ? decodeURIComponent(nodeIdMatch[1]).replace('-', ':') : undefined;
+
       const response = await fetch('/api/figma', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ fileKey }),
+        body: JSON.stringify({ fileKey, nodeId }),
       });
 
       const data = await response.json();
@@ -214,21 +276,36 @@ export default function Home() {
   const handleExport = async (format: 'mp4' | 'gif') => {
     setIsExporting(format);
     try {
-      const response = await fetch('/api/render', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ 
-          messages: editableMessages, 
-          theme, 
+      const { renderMediaOnWeb } = await import('@remotion/web-renderer');
+      
+      const { getBlob } = await renderMediaOnWeb({
+        composition: {
+          component: MainVideo,
+          durationInFrames: 270,
+          fps: 30,
+          width: templateType === 'gemini-directions' ? 1920 : 1080,
+          height: templateType === 'gemini-directions' ? 1080 : 2400,
+          id: templateType === 'gemini-directions' ? 'PillsAnimation' : 'MockupAnimation',
+          defaultProps: {
+            messages: editableMessages,
+            theme,
+            deviceType: 'pixel',
+            templateType,
+            geminiMode,
+            backgroundImage
+          }
+        },
+        inputProps: {
+          messages: editableMessages,
+          theme,
           deviceType: 'pixel',
-          templateType, 
-          format, 
-          geminiMode, 
-          backgroundImage 
-        }),
+          templateType,
+          geminiMode,
+          backgroundImage
+        }
       });
-      if (!response.ok) throw new Error('Render failed');
-      const blob = await response.blob();
+
+      const blob = await getBlob();
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -347,13 +424,14 @@ export default function Home() {
                 <label className="text-xs font-black text-gray-500 uppercase ml-1">3. Template Preset</label>
                 <div className="grid grid-cols-1 gap-2">
                   {[
-                    { id: 'android-rcs', n: '💬 RCS Messaging' },
+                    { id: 'gemini-automation', n: '🤖 Automation' },
+                    { id: 'android-rcs', n: '💬 Magic Cue' },
                     { id: 'gemini-home', n: '✨ Gemini Start' },
-                    { id: 'gemini-pill', n: '💊 Magic Cue Pill' },
+                    { id: 'gemini-pill', n: '💊 VIS ID Bubble' },
                     { id: 'gemini-chat', n: '🧠 Gemini Convo' },
-                    { id: 'gemini-live-full', n: '🔴 Gemini Live' }
+                    { id: 'gemini-widget', n: '🗃️ Gemini Widget' }
                   ].map(t => (
-                    <button key={t.id} onClick={() => setTemplateType(t.id as any)} className={`px-4 py-3 rounded-xl border text-left transition-all ${templateType === t.id ? 'bg-blue-600/10 border-blue-500/50 text-white' : 'bg-white/[0.02] border-white/5 text-gray-500 hover:text-gray-300'}`}>
+                    <button key={t.id} onClick={() => handleTemplateChange(t.id as TemplateType)} className={`px-4 py-3 rounded-xl border text-left transition-all ${templateType === t.id ? 'bg-blue-600/10 border-blue-500/50 text-white' : 'bg-white/[0.02] border-white/5 text-gray-500 hover:text-gray-300'}`}>
                       <span className="text-sm font-black uppercase tracking-widest">{t.n}</span>
                     </button>
                   ))}
@@ -364,7 +442,7 @@ export default function Home() {
                 <label className="text-xs font-black text-gray-500 uppercase ml-1">4. Assistant Overlay</label>
                 <div className="grid grid-cols-3 gap-1 bg-black/40 p-1 rounded-xl border border-white/5">
                   {['none', 'overlay', 'live'].map(m => (
-                    <button key={m} onClick={() => setGeminiMode(m as any)} className={`py-2 text-xs font-black uppercase rounded-lg transition-all ${geminiMode === m ? 'bg-white/10 text-white shadow-xl' : 'text-gray-600 hover:text-gray-400'}`}>{m}</button>
+                    <button key={m} onClick={() => setGeminiMode(m as 'none' | 'overlay' | 'live')} className={`py-2 text-xs font-black uppercase rounded-lg transition-all ${geminiMode === m ? 'bg-white/10 text-white shadow-xl' : 'text-gray-600 hover:text-gray-400'}`}>{m}</button>
                   ))}
                 </div>
               </div>
@@ -411,14 +489,24 @@ export default function Home() {
         </div>
 
         {/* Center Column: PREVIEW */}
-        <div className="flex-1 bg-black/20 flex flex-col items-center justify-center p-10 relative overflow-hidden">
-          <div className="relative shadow-[0_100px_200px_rgba(0,0,0,0.9)] rounded-[60px] border-[14px] border-[#181818] overflow-hidden bg-black w-[380px] h-[810px] transform scale-[0.95]">
-            <Player
-              ref={playerRef} component={MainVideo} durationInFrames={270} compositionWidth={1080} compositionHeight={2400} fps={30}
-              inputProps={{ messages: editableMessages, theme: theme, deviceType: 'pixel', geminiMode: geminiMode, templateType: templateType, backgroundImage: backgroundImage, layoutBoxes: layoutBoxes }}
-              controls autoPlay loop style={{ width: '100%', height: '100%' }}
-            />
-          </div>
+        <div className="flex-1 bg-black/20 flex flex-col items-center justify-start pt-4 relative overflow-hidden">
+          {templateType === 'gemini-directions' ? (
+            <div className="relative shadow-[0_60px_120px_rgba(0,0,0,0.9)] rounded-[20px] border-[2px] border-white/5 overflow-hidden bg-transparent w-[720px] h-[405px] transform scale-[0.95] origin-top">
+              <Player
+                ref={playerRef} component={MainVideo} durationInFrames={270} compositionWidth={1920} compositionHeight={1080} fps={30}
+                inputProps={{ messages: editableMessages, theme: theme, deviceType: 'pixel', geminiMode: geminiMode, templateType: templateType, backgroundImage: backgroundImage, layoutBoxes: layoutBoxes }}
+                controls autoPlay loop style={{ width: '100%', height: '100%', background: 'transparent' }}
+              />
+            </div>
+          ) : (
+            <div className="relative shadow-[0_100px_200px_rgba(0,0,0,0.9)] rounded-[60px] border-[14px] border-[#181818] overflow-hidden bg-black w-[380px] h-[810px] transform scale-[0.80] origin-top">
+              <Player
+                ref={playerRef} component={MainVideo} durationInFrames={270} compositionWidth={1080} compositionHeight={2400} fps={30}
+                inputProps={{ messages: editableMessages, theme: theme, deviceType: 'pixel', geminiMode: geminiMode, templateType: templateType, backgroundImage: backgroundImage, layoutBoxes: layoutBoxes }}
+                controls autoPlay loop style={{ width: '100%', height: '100%' }}
+              />
+            </div>
+          )}
         </div>
 
         {/* Right Column: SCRIPT */}
@@ -428,21 +516,21 @@ export default function Home() {
               <h2 className="text-xs font-black text-gray-400 uppercase tracking-widest flex items-center gap-2">Story Script</h2>
               <button onClick={addMessage} className="px-3 py-1 bg-white text-black text-xs font-black uppercase rounded-full transition-all shadow-lg flex items-center gap-1 active:scale-95"><Plus size={14} /> Add</button>
             </div>
-            <div className="space-y-3">
+            <div className="space-y-2">
               {editableMessages.map((msg, idx) => (
-                <div key={msg.id} className="bg-white/[0.03] border border-white/10 rounded-2xl p-4 space-y-3 relative group hover:bg-white/[0.05] transition-colors shadow-2xl">
-                  <div className="flex justify-between items-center px-1">
+                <div key={msg.id} className="bg-white/[0.03] border border-white/10 rounded-xl p-3 space-y-2 relative group hover:bg-white/[0.05] transition-colors shadow-xl">
+                  <div className="flex justify-between items-center px-0.5">
                     <span className="text-xs font-black text-gray-600 uppercase tracking-widest flex items-center gap-2"><MessageSquare size={10}/> Step {idx + 1}</span>
                     <button onClick={() => setEditableMessages(editableMessages.filter(m => m.id !== msg.id))} className="text-gray-700 hover:text-red-500 transition-colors"><Trash2 size={14} /></button>
                   </div>
                   <div className="flex gap-2">
-                    <select value={msg.sender} onChange={(e) => updateMessageSender(msg.id, e.target.value as 'sent' | 'received')} className="flex-1 bg-black/40 border border-white/10 text-xs font-black uppercase rounded-lg py-2 px-2 text-blue-400 outline-none"><option value="received">RECV</option><option value="sent">SENT</option></select>
-                    <select value={msg.type || 'text'} onChange={(e) => updateMessageType(msg.id, e.target.value as ChatMessage['type'])} className="flex-1 bg-black/40 border border-white/10 text-xs font-black uppercase rounded-lg py-2 px-2 text-purple-400 outline-none"><option value="text">TEXT</option><option value="chip">MAP</option><option value="calendar">CAL</option></select>
+                    <select value={msg.sender} onChange={(e) => updateMessageSender(msg.id, e.target.value as 'sent' | 'received')} className="flex-1 bg-black/40 border border-white/10 text-xs font-black uppercase rounded-lg py-1.5 px-2 text-blue-400 outline-none cursor-pointer"><option value="received">RECV</option><option value="sent">SENT</option></select>
+                    <select value={msg.type || 'text'} onChange={(e) => updateMessageType(msg.id, e.target.value as ChatMessage['type'])} className="flex-1 bg-black/40 border border-white/10 text-xs font-black uppercase rounded-lg py-1.5 px-2 text-purple-400 outline-none cursor-pointer"><option value="text">TEXT</option><option value="chip">MAP</option><option value="calendar">CAL</option></select>
                   </div>
                   {msg.sender === 'received' && (
-                    <div className="flex gap-2"><input type="text" value={msg.name || ''} onChange={(e) => updateMessageName(msg.id, e.target.value)} className="flex-1 bg-black/40 border border-white/10 text-[12px] font-medium rounded-lg px-3 py-2 text-white outline-none" placeholder="Sender Name" /><select value={msg.gender || 'female'} onChange={(e) => updateMessageGender(msg.id, e.target.value as 'male' | 'female' | 'other')} className="bg-black/40 border border-white/10 text-[11px] font-black uppercase rounded-lg px-2 py-2 text-gray-400 outline-none cursor-pointer"><option value="female">Woman</option><option value="male">Man</option></select></div>
+                    <div className="flex gap-2"><input type="text" value={msg.name || ''} onChange={(e) => updateMessageName(msg.id, e.target.value)} className="flex-1 bg-black/40 border border-white/10 text-[12px] font-medium rounded-lg px-3 py-1.5 text-white outline-none" placeholder="Sender Name" /><select value={msg.gender || 'female'} onChange={(e) => updateMessageGender(msg.id, e.target.value as 'male' | 'female' | 'other')} className="bg-black/40 border border-white/10 text-[11px] font-black uppercase rounded-lg px-2 py-1.5 text-gray-400 outline-none cursor-pointer"><option value="female">Woman</option><option value="male">Man</option></select></div>
                   )}
-                  <textarea value={msg.text || ''} onChange={(e) => updateMessage(msg.id, e.target.value)} className="w-full bg-black/60 border border-white/10 text-[15px] leading-relaxed font-medium rounded-xl p-3 text-gray-100 min-h-[70px] resize-none outline-none transition-all placeholder:text-gray-800" placeholder="Type message..." />
+                  <textarea value={msg.text || ''} onChange={(e) => updateMessage(msg.id, e.target.value)} className="w-full bg-black/60 border border-white/10 text-[14px] leading-snug font-medium rounded-xl p-2 text-gray-100 min-h-[50px] resize-none outline-none transition-all placeholder:text-gray-800" placeholder="Type message..." />
                 </div>
               ))}
             </div>

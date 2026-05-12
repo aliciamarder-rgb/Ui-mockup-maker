@@ -45,7 +45,7 @@ export async function POST(req: NextRequest) {
     // 1. Point to the Root component
     const entry = path.resolve("src/remotion/index.ts");
     
-    const compositionId = "MockupAnimation";
+    const compositionId = templateType === 'gemini-directions' ? "PillsAnimation" : "MockupAnimation";
 
     // 2. Bundle the project
     const bundleLocation = await bundle({
