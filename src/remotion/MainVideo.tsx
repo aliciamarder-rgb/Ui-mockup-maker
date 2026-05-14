@@ -1,5 +1,5 @@
 import React from 'react';
-import { Img, useVideoConfig, interpolate, spring, useCurrentFrame, AbsoluteFill } from 'remotion';
+import { Img, Video, useVideoConfig, interpolate, spring, useCurrentFrame, AbsoluteFill } from 'remotion';
 
 export interface ChatMessage {
   id: string;
@@ -18,6 +18,7 @@ export interface UITheme {
   textColorSent: string;
   textColorReceived: string;
   contactName: string;
+  customAvatar?: string | null;
 }
 
 interface MainVideoProps {
@@ -50,7 +51,8 @@ const Icons = {
   ),
 };
 
-const getAvatar = (name: string | undefined, gender: string | undefined) => {
+const getAvatar = (name: string | undefined, gender: string | undefined, customAvatar?: string | null) => {
+  if (customAvatar) return customAvatar;
   const seed = (name || "anon").toLowerCase().trim();
   const numSeed = seed.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
   const maleAvatars = ["https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?q=80&w=200&h=200&auto=format&fit=crop", "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=200&h=200&auto=format&fit=crop", "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=200&h=200&auto=format&fit=crop", "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=200&h=200&auto=format&fit=crop"];
@@ -81,6 +83,19 @@ const GeminiOverlay: React.FC<{mode: string, frame: number}> = ({ mode, frame })
         <div style={{ fontSize: 56, color: 'white', fontWeight: '400', lineHeight: 1.2 }}>Type, talk, or share a photo to Gemini Advanced</div>
         <div style={{ display: 'flex', justifyContent: 'center', marginTop: 20 }}><div style={{ background: 'white', borderRadius: 100, padding: '24px 60px', display: 'flex', gap: 80 }}><Icons.Mic color="black" /><Icons.Camera color="black" /></div></div>
       </div>
+    </div>
+  );
+};
+
+const BackgroundMedia: React.FC<{ src: string; opacity?: number }> = ({ src, opacity = 1 }) => {
+  const isVideo = src.startsWith('data:video') || src.endsWith('.mp4') || src.endsWith('.webm');
+  return (
+    <div style={{ position: 'absolute', inset: 0, zIndex: 0, opacity }}>
+      {isVideo ? (
+        <Video src={src} style={{ width: '100%', height: '100%', objectFit: 'cover' }} muted loop playsInline />
+      ) : (
+        <Img src={src} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+      )}
     </div>
   );
 };
@@ -124,7 +139,7 @@ export const MainVideo: React.FC<MainVideoProps> = ({
     const chips = messages.length > 1 ? messages.slice(1, 6).map(m => m.text || "") : ['Create image', 'Write anything', 'Create video', 'Build an idea', 'Deep Research'];
     return (
       <div style={{ display: 'flex', flexDirection: 'column', height: '100%', backgroundColor: theme.backgroundColor || '#f8f9ff', fontFamily: brandFont }}>
-        {backgroundImage && <div style={{ position: 'absolute', inset: 0, zIndex: 0 }}><Img src={backgroundImage} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /></div>}
+        {backgroundImage && <BackgroundMedia src={backgroundImage} />}
         <div style={{ position: 'relative', zIndex: 10, display: 'flex', flexDirection: 'column', height: '100%', padding: '0 60px' }}>
           <div style={{ height: 110, display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 42, color: backgroundImage ? 'white' : theme.textColorReceived || '#1a1c1e' }}><span>9:30</span><div style={{ display: 'flex', gap: 24 }}><Icons.Wifi /><Icons.Cellular /><Icons.Battery /></div></div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '40px 0' }}><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke={backgroundImage ? 'white' : "#1a1c1e"} strokeWidth="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg><span style={{ fontSize: 48, fontWeight: '500', color: backgroundImage ? 'white' : theme.textColorReceived || '#1a1c1e' }}>Gemini</span><div style={{ width: 80, height: 80, borderRadius: '50%', overflow: 'hidden' }}><img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=100" style={{ width: '100%' }} alt="avatar"/></div></div>
@@ -150,7 +165,7 @@ export const MainVideo: React.FC<MainVideoProps> = ({
     const liveScale = interpolate(Math.sin(frame / 10), [-1, 1], [1, 1.1]);
     return (
       <div style={{ height: '100%', background: 'black', display: 'flex', flexDirection: 'column', fontFamily: brandFont }}>
-        {backgroundImage && <div style={{ position: 'absolute', inset: 0, opacity: 0.6 }}><Img src={backgroundImage} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /></div>}
+        {backgroundImage && <BackgroundMedia src={backgroundImage} opacity={0.6} />}
         <div style={{ position: 'relative', zIndex: 10, height: '100%', display: 'flex', flexDirection: 'column' }}>
           <div style={{ height: 110, display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0 80px', color: 'white', opacity: 0.8 }}><span>9:30</span><div style={{ display: 'flex', gap: 24 }}><Icons.Wifi /><Icons.Cellular /><Icons.Battery /></div></div>
           <div style={{ display: 'flex', justifyContent: 'center', marginTop: 100, alignItems: 'center', gap: 20, color: 'white' }}><svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4L12 2z"/></svg><span style={{ fontSize: 40, fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: 4 }}>Live</span></div>
@@ -178,7 +193,7 @@ export const MainVideo: React.FC<MainVideoProps> = ({
     const typedPrompt = getTypedText(promptText, 60);
     return (
       <div style={{ display: 'flex', flexDirection: 'column', height: '100%', backgroundColor: theme.backgroundColor || '#f8f9ff', padding: '0 60px', fontFamily: brandFont }}>
-        {backgroundImage && <div style={{ position: 'absolute', inset: 0, zIndex: 0 }}><Img src={backgroundImage} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /></div>}
+        {backgroundImage && <BackgroundMedia src={backgroundImage} />}
         <div style={{ position: 'relative', zIndex: 10, display: 'flex', flexDirection: 'column', height: '100%' }}>
           <div style={{ height: 110, display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 42, color: backgroundImage ? 'white' : theme.textColorReceived || '#1a1c1e' }}><span>9:30</span><div style={{ display: 'flex', gap: 24 }}><Icons.Wifi /><Icons.Cellular /><Icons.Battery /></div></div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '40px 0' }}>
@@ -223,10 +238,10 @@ export const MainVideo: React.FC<MainVideoProps> = ({
     });
     return (
       <div style={{ display: 'flex', flexDirection: 'column', height: '100%', width: '100%', backgroundColor: theme.backgroundColor || '#f8f9ff', fontFamily: brandFont }}>
-        {backgroundImage && <div style={{ position: 'absolute', inset: 0, zIndex: 0 }}><Img src={backgroundImage} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /></div>}
+        {backgroundImage && <BackgroundMedia src={backgroundImage} />}
         <div style={{ position: 'relative', zIndex: 10, display: 'flex', flexDirection: 'column', height: '100%' }}>
           <div style={{ height: 110, display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0 80px', fontSize: 42, fontWeight: '500', color: backgroundImage ? 'white' : theme.textColorReceived }}><span style={{ color: backgroundImage ? 'white' : theme.textColorReceived }}>9:30</span><div style={{ display: 'flex', gap: 24 }}><Icons.Wifi /><Icons.Cellular /><Icons.Battery /></div></div>
-          <div style={{ height: 180, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 40px 20px', borderBottom: '1px solid rgba(0,0,0,0.05)' }}><div style={{ display: 'flex', alignItems: 'center', gap: 32 }}><div style={{ color: backgroundImage ? 'white' : theme.textColorReceived }}><Icons.ArrowBack /></div><div style={{ width: 110, height: 110, borderRadius: '50%', backgroundColor: '#e2e8f0', overflow: 'hidden' }}><Img src={getAvatar(theme.contactName, 'male')} style={{ width: '100%', height: '100%', objectFit: 'cover' }} alt="avatar"/></div><span style={{ fontSize: 56, fontWeight: '500', color: backgroundImage ? 'white' : theme.textColorReceived }}>{theme.contactName || 'Liam'}</span></div><div style={{ display: 'flex', alignItems: 'center', gap: 60, color: backgroundImage ? 'white' : theme.textColorReceived, marginRight: 20 }}><svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg><svg width="44" height="44" viewBox="0 0 24 24" fill="currentColor"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg><Icons.Dots /></div></div>
+          <div style={{ height: 180, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 40px 20px', borderBottom: '1px solid rgba(0,0,0,0.05)' }}><div style={{ display: 'flex', alignItems: 'center', gap: 32 }}><div style={{ color: backgroundImage ? 'white' : theme.textColorReceived }}><Icons.ArrowBack /></div><div style={{ width: 110, height: 110, borderRadius: '50%', backgroundColor: '#e2e8f0', overflow: 'hidden' }}><Img src={getAvatar(theme.contactName || 'Liam', messages.find(m => m.sender === 'received')?.gender || 'male', theme.customAvatar)} style={{ width: '100%', height: '100%', objectFit: 'cover' }} alt="avatar"/></div><span style={{ fontSize: 56, fontWeight: '500', color: backgroundImage ? 'white' : theme.textColorReceived }}>{theme.contactName || 'Liam'}</span></div><div style={{ display: 'flex', alignItems: 'center', gap: 60, color: backgroundImage ? 'white' : theme.textColorReceived, marginRight: 20 }}><svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg><svg width="44" height="44" viewBox="0 0 24 24" fill="currentColor"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg><Icons.Dots /></div></div>
           <div style={{ flex: 1, padding: '60px 50px 140px', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', overflow: 'hidden' }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 40, transform: `translateY(${scrollY}px)` }}>
               {messages.map((msg, i) => {
@@ -264,7 +279,7 @@ export const MainVideo: React.FC<MainVideoProps> = ({
                 }
                 return (
                   <div key={msg.id} style={{ alignSelf: isS ? 'flex-end' : 'flex-start', maxWidth: '85%', transform: `translateY(${interpolate(sp, [0, 1], [60, 0])}px) scale(${interpolate(sp, [0, 1], [0.96, 1])})`, opacity: sp }}>
-                    {!isS && <div style={{ display: 'flex', alignItems: 'center', gap: 24, marginBottom: 12 }}><div style={{ width: 72, height: 72, borderRadius: '50%', overflow: 'hidden' }}><Img src={getAvatar(msg.name, msg.gender)} style={{ width: '100%' }} alt="avatar"/></div><span style={{ fontSize: 36, fontWeight: '500', color: backgroundImage ? 'white' : theme.textColorReceived }}>{msg.name || 'User'}</span></div>}
+                    {!isS && <div style={{ display: 'flex', alignItems: 'center', gap: 24, marginBottom: 12 }}><div style={{ width: 72, height: 72, borderRadius: '50%', overflow: 'hidden' }}><Img src={getAvatar(msg.name, msg.gender, theme.customAvatar)} style={{ width: '100%' }} alt="avatar"/></div><span style={{ fontSize: 36, fontWeight: '500', color: backgroundImage ? 'white' : theme.textColorReceived }}>{msg.name || 'User'}</span></div>}
                     <div style={{ backgroundColor: isS ? theme.sentBubbleColor : (backgroundImage ? 'rgba(255,255,255,0.95)' : (theme.receivedBubbleColor || '#f1f3f4')), color: isS ? theme.textColorSent : theme.textColorReceived, padding: '32px 52px', borderRadius: isS ? '48px 48px 8px 48px' : '48px 48px 48px 8px', fontSize: 48, border: '1px solid rgba(0,0,0,0.02)', fontWeight: '400', letterSpacing: '-0.3px' }}>{typedText}</div>
                   </div>
                 );
@@ -289,20 +304,23 @@ export const MainVideo: React.FC<MainVideoProps> = ({
     if (frame < appearFrame) return <div style={{ flex: 1, backgroundColor: '#000000' }} />;
 
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', height: '100%', width: '100%', backgroundColor: '#000000', justifyContent: 'center', alignItems: 'center', padding: '0 40px' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', height: '100%', width: '100%', backgroundColor: '#000000', justifyContent: 'center', alignItems: 'center', padding: '0 120px', boxSizing: 'border-box' }}>
         <div style={{ 
           transform: `scale(${sp})`, 
           opacity: sp,
           background: '#0f1014', 
           borderRadius: '100px', 
-          padding: '36px 64px', 
+          padding: '28px 48px', 
           display: 'flex', 
           alignItems: 'center', 
-          gap: 32,
+          justifyContent: 'center',
+          gap: 24,
           border: '1.5px solid rgba(255, 255, 255, 0.05)',
-          boxShadow: '0 4px 60px rgba(0,0,0,0.5)',
+          boxShadow: '0 8px 60px rgba(0,0,0,0.5)',
           position: 'relative',
-          overflow: 'visible'
+          overflow: 'visible',
+          maxWidth: '100%',
+          boxSizing: 'border-box'
         }}>
           {/* Strong beautiful glowing surround matching exact blueprint design */}
           <div style={{
@@ -322,17 +340,18 @@ export const MainVideo: React.FC<MainVideoProps> = ({
             zIndex: 0
           }} />
 
-          <svg width="48" height="48" viewBox="0 0 24 24" fill="white" style={{ position: 'relative', zIndex: 10 }}>
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="white" style={{ position: 'relative', zIndex: 10, flexShrink: 0 }}>
             <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" />
           </svg>
 
-          <span style={{ color: '#ffffff', fontSize: 52, fontWeight: '500', letterSpacing: '-0.5px', whiteSpace: 'nowrap', position: 'relative', zIndex: 10 }}>
+          <span style={{ color: '#ffffff', fontSize: 42, fontWeight: '500', letterSpacing: '-0.3px', whiteSpace: 'normal', textAlign: 'center', wordBreak: 'break-word', position: 'relative', zIndex: 10 }}>
             {typedText}
           </span>
         </div>
       </div>
     );
   };
+
 
   const renderWidget = () => {
     const promptSp = spring({ frame: frame - 10, fps, config: { damping: 14 } });
@@ -753,7 +772,7 @@ export const MainVideo: React.FC<MainVideoProps> = ({
         overflow: 'hidden'
       }}>
         {/* Wallpaper background overlay if present */}
-        {backgroundImage && <div style={{ position: 'absolute', inset: 0, opacity: 0.15, zIndex: 0 }}><Img src={backgroundImage} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /></div>}
+        {backgroundImage && <BackgroundMedia src={backgroundImage} opacity={0.15} />}
 
         {/* Status Bar */}
         <div style={{
